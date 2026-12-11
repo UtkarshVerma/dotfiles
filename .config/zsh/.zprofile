@@ -1,5 +1,9 @@
 #!/bin/sh
 
+command_exists() {
+    command -v "$1" >/dev/null 2>&1
+}
+
 # Default programs
 export EDITOR=nvim
 export BROWSER=brave-browser
@@ -117,7 +121,7 @@ $HOME/.local/lib:\
 $LD_LIBRARY_PATH"
 
 # Add RubyGems to PATH, if installed
-if command -v ruby >/dev/null 2>&1 && command -v gem >/dev/null 2>&1; then
+if command_exists ruby && command_exists gem; then
     ruby_user_dir="$(ruby -r rubygems -e 'puts Gem.user_dir')"
     export PATH="$ruby_user_dir/bin:$PATH"
 fi
@@ -189,5 +193,7 @@ export _JAVA_OPTIONS="$_JAVA_OPTIONS -Dawt.useSystemAAFontSettings=on"
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
 
 # Use KDE Wallet for SSH key passphrases
-export SSH_ASKPASS=/usr/bin/ksshaskpass
-export SSH_ASKPASS_REQUIRE=prefer
+if command_exists ksshaskpass; then
+    export SSH_ASKPASS="$(which ksshaskpass)"
+    export SSH_ASKPASS_REQUIRE=prefer
+fi
