@@ -83,7 +83,6 @@ export TEXMFHOME="$XDG_DATA_HOME/texmf"
 export TEXMFVAR="$XDG_CACHE_HOME/texlive/texmf-var"
 export VAGRANT_ALIAS_FILE="$XDG_DATA_HOME/vagrant/aliases"
 export VAGRANT_HOME="$XDG_DATA_HOME/vagrant"
-export VSCODE_PORTABLE="$XDG_DATA_HOME/vscode"
 export W3M_DIR="$XDG_DATA_HOME/w3m"
 export WGETRC="$XDG_CONFIG_HOME/wget/wgetrc"
 export WORKON_HOME="$XDG_DATA_HOME/virtualenvs"
@@ -95,7 +94,6 @@ export _Z_DATA="$XDG_DATA_HOME/z"
 
 # Set PATH
 export PATH="$PNPM_HOME:\
-$NPM_CONFIG_PREFIX/bin:\
 $BUN_HOME/bin:\
 $GOPATH/bin:\
 $CARGO_HOME/bin:\
@@ -183,18 +181,12 @@ export LESS_TERMCAP_ZW="$(tput rsupm)"
 # Docker
 export COMPOSE_BAKE=true
 
-# fcitx
-export GTK_IM_MODULE=fcitx5
-export QT_IM_MODULE=fcitx5
-export XMODIFIERS=@im=fcitx5
-
 # Fix for Java AWT based software (e.g. MATLAB)
 export _JAVA_AWT_WM_NONREPARENTING=1
 export _JAVA_OPTIONS="$_JAVA_OPTIONS -Dawt.useSystemAAFontSettings=on"
 
 # Bus address used by dbus-broker user service on Arch
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-
 
 # Use KDE Wallet for SSH key passphrases
 export SSH_ASKPASS=/usr/bin/ksshaskpass
