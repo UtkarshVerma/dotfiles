@@ -256,11 +256,7 @@ if command_exists pio; then
 fi
 
 if command_exists keychain; then
-    KEYCHAIN_KEYS=(
-        ~/.ssh/id_ed25519
-        ~/.ssh/id_rsa
-    )
-    eval "$(keychain add --eval"${KEYCHAIN_KEYS[@]}")"
+    eval "$(keychain --eval)"
 fi
 
 # Use KDE Wallet for SSH key passphrases
