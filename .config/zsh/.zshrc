@@ -29,7 +29,7 @@ function __emit_osc7_sequence() {
         temp="$n"
     done
 
-    printf "\033]7;file://%s%s\033\\" "$(hostname)" "$encoded"
+    printf "\033]7;file://%s%s\033\\" "$(uname -n)" "$encoded"
 }
 
 function __init_completion() {
