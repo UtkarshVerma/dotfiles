@@ -256,7 +256,7 @@ if command_exists pio; then
 fi
 
 if command_exists keychain; then
-    eval "$(keychain --eval)"
+    eval "$(keychain agent start --eval --quiet)"
 fi
 
 # Use KDE Wallet for SSH key passphrases
