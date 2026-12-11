@@ -63,16 +63,22 @@ if [ ! -d "$ZINIT_HOME" ]; then
 fi
 source "$ZINIT_HOME/zinit.zsh"
 
+function command_exists() {
+    command -v "$1" >/dev/null 2>&1
+}
+
 # Must load fzf-tab before autosuggestions to play well with tab completion.
 zinit depth=1 light-mode for romkatv/powerlevel10k
 zinit wait lucid for \
-    Aloxaf/fzf-tab \
     atload="_zsh_autosuggest_start" zsh-users/zsh-autosuggestions \
     atinit"__init_completion" zsh-users/zsh-syntax-highlighting \
     blockf atpull'zinit creinstall -q .' zsh-users/zsh-completions \
     chisui/zsh-nix-shell \
     as"completion" OMZP::terraform/_terraform
 
+if command_exists fzf; then
+    zinit wait lucid for Aloxaf/fzf-tab
+fi
 
 # Configurations --------------------------------------------------------------
 # Completions
@@ -169,10 +175,6 @@ zle -N edit-command-line
 bindkey '\C-e' edit-command-line
 
 # Aliases ---------------------------------------------------------------------
-function command_exists() {
-    command -v "$1" >/dev/null 2>&1
-}
-
 if command_exists bat; then
     alias cat=bat
 fi
