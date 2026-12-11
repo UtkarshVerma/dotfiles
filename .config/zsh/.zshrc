@@ -169,8 +169,15 @@ zle -N edit-command-line
 bindkey '\C-e' edit-command-line
 
 # Aliases ---------------------------------------------------------------------
+function command_exists() {
+    command -v "$1" >/dev/null 2>&1
+}
+
+if command_exists bat; then
+    alias cat=bat
+fi
+
 alias \
-    cat="bat" \
     diff="diff --color=auto" \
     dosbox="dosbox -conf \$XDG_CONFIG_HOME/dosbox/dosbox.conf" \
     egrep="egrep --color=auto" \
@@ -231,10 +238,6 @@ for config in ${configs}; do
     fi
 done
 unset config configs
-
-function command_exists() {
-    command -v "$1" >/dev/null 2>&1
-}
 
 if command_exists direnv; then
     export DIRENV_LOG_FORMAT="" # Silence direnv
