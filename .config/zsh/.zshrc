@@ -256,6 +256,10 @@ if command_exists pio; then
 fi
 
 if command_exists keychain; then
+    # Must add this excerpt to ~/.ssh for saving keys to agent:
+    # 
+    # Host *
+    #    AddKeysToAgent yes
     eval "$(keychain agent start --eval --quiet)"
 fi
 
