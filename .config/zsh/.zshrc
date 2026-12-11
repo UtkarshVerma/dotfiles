@@ -255,6 +255,20 @@ if command_exists pio; then
     unset "tempfile"
 fi
 
+if command_exists keychain; then
+    KEYCHAIN_KEYS=(
+        ~/.ssh/id_ed25519
+        ~/.ssh/id_rsa
+    )
+    eval "$(keychain add --eval"${KEYCHAIN_KEYS[@]}")"
+fi
+
+# Use KDE Wallet for SSH key passphrases
+if command_exists ksshaskpass; then
+    export SSH_ASKPASS="$(which ksshaskpass)"
+    export SSH_ASKPASS_REQUIRE=prefer
+fi
+
 if command_exists fzf; then
     # Ctrl-f: cd fzf-selected directory.
     bindkey -s '\C-f' '^ucd "$(dirname "$(fzf)")"\n'

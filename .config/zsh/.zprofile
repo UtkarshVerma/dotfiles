@@ -191,9 +191,3 @@ export _JAVA_OPTIONS="$_JAVA_OPTIONS -Dawt.useSystemAAFontSettings=on"
 
 # Bus address used by dbus-broker user service on Arch
 export DBUS_SESSION_BUS_ADDRESS="unix:path=$XDG_RUNTIME_DIR/bus"
-
-# Use KDE Wallet for SSH key passphrases
-if command_exists ksshaskpass; then
-    export SSH_ASKPASS="$(which ksshaskpass)"
-    export SSH_ASKPASS_REQUIRE=prefer
-fi
