@@ -10,4 +10,3 @@
 [include]
 	path = ./delta.inc
 	path = ./machine.inc # Machine-specific gitignored config.
-	path = ./rbw.inc

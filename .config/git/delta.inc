@@ -7,7 +7,7 @@
     diffFilter = delta --color-only
 
 [delta]
-	# Use n and N to move between diff sections.
+    # Use n and N to move between diff sections.
     navigate = true
 
     # The custom base 16 theme from bat.
