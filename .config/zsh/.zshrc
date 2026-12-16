@@ -260,7 +260,7 @@ if command_exists keychain; then
     # 
     # Host *
     #    AddKeysToAgent yes
-    eval "$(keychain agent start --eval --quiet)"
+    eval "$(keychain --eval --quiet)"
 fi
 
 # Use KDE Wallet for SSH key passphrases
