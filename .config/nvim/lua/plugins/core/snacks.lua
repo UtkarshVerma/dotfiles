@@ -25,13 +25,12 @@ return {
       { "<leader>gs", function() Snacks.picker.git_status() end,                                             desc = "Status" },
 
       -- Search
-      { "<leader>sr", function() Snacks.picker.registers() end,                                              desc = "Registers" },
       { "<leader>sa", function() Snacks.picker.autocmds() end,                                               desc = "Auto commands" },
       { "<leader>sc", function() Snacks.picker.command_history() end,                                        desc = "Command history" },
       { "<leader>sC", function() Snacks.picker.commands() end,                                               desc = "Commands" },
       { "<leader>sd", function() Snacks.picker.diagnostics({ bufnr = 0 }) end,                               desc = "Document diagnostics" },
       { "<leader>sD", function() Snacks.picker.diagnostics() end,                                            desc = "Workspace diagnostics" },
-      { "<leader>sg", function() Snacks.picker.grep() end,                                                   desc = "Grep" },
+      { "<leader>sg", function() Snacks.picker.grep({ follow = true }) end,                                  desc = "Grep" },
       { "<leader>sh", function() Snacks.picker.help() end,                                                   desc = "Help pages" },
       { "<leader>sH", function() Snacks.picker.highlights() end,                                             desc = "Search highlight groups" },
       { "<leader>sk", function() Snacks.picker.keymaps() end,                                                desc = "Keymaps" },
@@ -43,7 +42,7 @@ return {
       { "<leader>fc", function() Snacks.picker.files({ cwd = vim.fn.stdpath("config"), follow = true }) end, desc = "Config files" },
       { "<leader>ff", function() Snacks.picker.files({ follow = true }) end,                                 desc = "Files" },
 
-      { "<leader>sw", function() Snacks.picker.grep_word() end,                                              desc = "Word" },
+      { "<leader>sw", function() Snacks.picker.grep_word { follow = true } () end,                           desc = "Word" },
       { "<leader>ss", function() Snacks.picker.lsp_symbols() end,                                            desc = "Goto symbol" },
       { "<leader>sS", function() Snacks.picker.lsp_workspace_symbols() end,                                  desc = "Goto symbol (workspace)" },
 

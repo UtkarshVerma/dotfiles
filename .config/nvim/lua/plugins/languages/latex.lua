@@ -28,9 +28,9 @@ return {
         tex = { "tex-fmt" },
       },
       formatters = {
-        latexindent = {
+        ["tex-fmt"] = {
           prepend_args = {
-            "--logfile=/tmp/indent.log", -- Don't generate indent.log in project
+            "--nowrap", -- Disable line wrapping
           },
         },
       },

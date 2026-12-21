@@ -27,7 +27,7 @@ end
 
 ---Extract ColumnLimit value from a .clang-format file.
 ---@param path string Path to .clang-format file.
----@return string? limit The number if found, else nil.
+---@return number? limit The number if found, else nil.
 local function get_column_limit(path)
   local f = io.open(path, "r")
   if not f then
@@ -35,7 +35,7 @@ local function get_column_limit(path)
   end
 
   for line in f:lines() do
-    local value = line:match("^%s*ColumnLimit:%s*(%d+)")
+    local value = tonumber(line:match("^%s*ColumnLimit:%s*(%d+)"))
     if value then
       f:close()
       return value
@@ -49,8 +49,8 @@ end
 --- Apply the column limit to the current buffer's colorcolumn.
 local function apply_columnlimit()
   if vim.t.clang_format_limit then
-    vim.opt_local.colorcolumn = vim.t.clang_format_limit
-    vim.wo.colorcolumn = vim.t.clang_format_limit
+    vim.opt_local.colorcolumn = tostring(vim.t.clang_format_limit + 1)
+    vim.wo.colorcolumn = tostring(vim.t.clang_format_limit + 1)
   end
 end
 
