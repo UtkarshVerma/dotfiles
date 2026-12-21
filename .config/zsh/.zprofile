@@ -16,15 +16,10 @@ case "$XDG_SESSION_TYPE" in
         export STATUSBAR=dwmblocks
         ;;
     wayland)
-        # Use st until ghostty implements -e support for +new-window.
-        # https://github.com/ghostty-org/ghostty/issues/8862
-        export TERMINAL=st
-        export STATUSBAR=waybar
+        export TERMINAL=ghostty
+        export STATUSBAR=mangobar
 
         export ELECTRON_OZONE_PLATFORM_HINT=wayland
-
-        # Hyprland doesn't pick up theme from index.theme, so hardcode it.
-        export XCURSOR_THEME=vimix
         ;;
 esac
 
@@ -138,12 +133,13 @@ export NIX_PATH="$XDG_STATE_HOME/nix/defexpr/channels"
 
 # Look and feel
 eval "$(dircolors --sh)" # LS_COLORS
-export QT_QPA_PLATFORMTHEME=qt5ct
-export XCURSOR_SIZE=32
-QT_QPA_PLATFORM=xcb
-[ "$XDG_SESSION_TYPE" = wayland ] && QT_QPA_PLATFORM=wayland
-export QT_QPA_PLATFORM
-export ADW_DISABLE_PORTAL=1
+export XCURSOR_THEME=Bibata-Modern-Classic
+export XCURSOR_SIZE=24
+export QT_QPA_PLATFORM='wayland;xcb'
+case "$XDG_CURRENT_DESKTOP" in
+    *KDE*|*GNOME*) ;;
+    *) export QT_QPA_PLATFORMTHEME=qt5ct:qt6ct ;;
+esac
 
 # Colorize `less`
 export LESS=--RAW-CONTROL-CHARS
