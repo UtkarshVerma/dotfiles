@@ -4,50 +4,13 @@
 SCREENSHOT_DIR="$(xdg-user-dir PICTURES)/screenshots"
 SCREENSHOT_FORMAT='+%Y-%m-%d_%H-%M-%S'
 
-snip_to() {
-    mode="$1"
-    x="$2"
-    y="$3"
-    width="$4"
-    height="$5"
-
-    case "$mode" in
-        clip)
-            message="The screenshot has been successfully saved to your clipboard."
-            output="-"
-            ;;
-        file)
-            output="$SCREENSHOT_DIR/$(date "$SCREENSHOT_FORMAT").png"
-            message="The screenshot has been successfully saved as $(echo "$output" | sed "s|$HOME|~|")."
-            ;;
-    esac
-
-    case "$XDG_SESSION_TYPE" in
-        x11)
-            maim -g "${width}x$height+$x+$y" "$output" | xclip -sel c -target image/png
-            ;;
-        wayland)
-            grim -g "$x,$y ${width}x$height" -c "$output" | wl-copy --type image/png
-            ;;
-        *)
-            echo "error: unsupported session type"
-            return 1
-            ;;
-    esac || return 1
-
-    notify-send \
-        --icon=accessories-screenshot-symbolic \
-        --expire-time=3000 \
-        "Snip" "$message"
-}
-
 case "$1" in
-    full | sel)
+    full|sel)
         region="$1"
         case "$2" in
-            file | clip) mode="$2" ;;
+            file|clip|edit) mode="$2" ;;
             *)
-                echo "error: invalid mode passed"
+                echo "error: expected file, clip, or edit" >&2
                 exit 1
                 ;;
         esac
@@ -57,22 +20,100 @@ case "$1" in
 🖱 Selection
 💻 Entire Screen
 🖱 Selection (Copy)
-💻 Entire Screen (Copy)"
+💻 Entire Screen (Copy)
+🖱 Selection (Edit)
+💻 Entire Screen (Edit)"
 
-        choice="$(echo "$choices" | menu -i -p "Screenshot:")" || exit
+        choice=$(printf '%s\n' "$choices" | menu -i -p "Screenshot:") || exit
         case "$choice" in
-            *Selection*) region="sel" ;;
-            *) region="full" ;;
+            *Selection*) region=sel ;;
+            *) region=full ;;
         esac
-
         case "$choice" in
-            *Copy*) mode="clip" ;;
-            *) mode="file" ;;
+            *Copy*) mode=clip ;;
+            *Edit*) mode=edit ;;
+            *) mode=file ;;
         esac
         ;;
 esac
 
 selection="$(sel-area "$region")" || exit
 
+# sel-area prints: x y width height
 # shellcheck disable=SC2086
-snip_to "$mode" $selection || exit 1
+set -- $selection
+[ "$#" -eq 4 ] || {
+    echo "error: sel-area did not return four geometry values" >&2
+    exit 1
+}
+x=$1
+y=$2
+width=$3
+height=$4
+
+capture() {
+    case "$XDG_SESSION_TYPE" in
+        x11)
+            maim -g "${width}x${height}+${x}+${y}" "$@" || exit 1
+            ;;
+        wayland)
+            grim -g "${x},${y} ${width}x${height}" "$@" || exit 1
+            ;;
+        *)
+            echo "error: unsupported session type: $XDG_SESSION_TYPE" >&2
+            exit 1
+            ;;
+    esac
+}
+
+case "$mode" in
+    clip)
+        case "$XDG_SESSION_TYPE" in
+            x11)
+                maim -g "${width}x${height}+${x}+${y}" |
+                    xclip -selection clipboard -target image/png || exit 1
+                ;;
+            wayland)
+                grim -g "${x},${y} ${width}x${height}" - |
+                    wl-copy --type image/png || exit 1
+                ;;
+            *)
+                echo "error: unsupported session type: $XDG_SESSION_TYPE" >&2
+                exit 1
+                ;;
+        esac
+        message="The screenshot has been copied to your clipboard."
+        ;;
+    file)
+        mkdir -p "$SCREENSHOT_DIR" || exit 1
+        output="$SCREENSHOT_DIR/$(date "$SCREENSHOT_FORMAT").png"
+        capture "$output"
+
+        display_path="${output#"$HOME"}"
+        [ "$display_path" = "$output" ] || display_path="~$display_path"
+        message="The screenshot has been saved as $display_path."
+        ;;
+    edit)
+        mkdir -p "$SCREENSHOT_DIR" || exit 1
+        output="$SCREENSHOT_DIR/$(date "$SCREENSHOT_FORMAT").png"
+
+        case "$XDG_SESSION_TYPE" in
+            x11)
+                maim -g "${width}x${height}+${x}+${y}" -f bmp |
+                    satty --filename - --output-filename "$output" || exit 1
+                ;;
+            wayland)
+                grim -g "${x},${y} ${width}x${height}" -t ppm - |
+                    satty --filename - --output-filename "$output" || exit 1
+                ;;
+            *)
+                echo "error: unsupported session type: $XDG_SESSION_TYPE" >&2
+                exit 1
+                ;;
+        esac
+        exit 0
+        ;;
+esac
+
+notify-send --icon=accessories-screenshot-symbolic \
+    --expire-time=3000 "Snip" "$message"

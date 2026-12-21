@@ -23,30 +23,36 @@ hex_to_rgb() {
 get_focused_screen_resolution() {
     case "$XDG_SESSION_TYPE" in
         x11)
-            xrandr --current | grep -o 'current [0-9]* x [0-9]*' | tr -d 'curent ' 'x' ' ' | tr 'x' ' '
-            return
+            xrandr --current |
+                sed -n 's/.*current \([0-9][0-9]*\) x \([0-9][0-9]*\).*/0 0 \1 \2/p'
             ;;
         wayland)
             case "$XDG_CURRENT_DESKTOP" in
-                Hyprland)
-                    hyprctl -j monitors | jq -r '.[] | select(.focused) | "\(.width) \(.height)"'
+                mango)
+                    monitor=$(mmsg get cursorpos | jq -r '.monitor // empty') || return 1
+                    [ -n "$monitor" ] || {
+                        echo "error: pointer is not over a monitor" >&2
+                        return 1
+                    }
+
+                    mmsg get monitor "$monitor" |
+                        jq -r '"\(.x) \(.y) \(.width) \(.height)"'
                     ;;
                 *)
-                    echo "error: unsupported wayland compositor"
+                    echo "error: unsupported Wayland compositor: $XDG_CURRENT_DESKTOP" >&2
                     return 1
                     ;;
             esac
             ;;
         *)
-            echo "error: unsupported session type"
+            echo "error: unsupported session type: $XDG_SESSION_TYPE" >&2
             return 1
             ;;
     esac
 }
 
 if [ "$1" = "full" ]; then
-    resolution="$(get_focused_screen_resolution)" || exit 1
-    echo "0 0 $resolution"
+    get_focused_screen_resolution || exit 1
     exit
 fi
 
@@ -57,31 +63,58 @@ case "$XDG_SESSION_TYPE" in
         set -- slop --format="%x %y %w %h" --highlight --color="$selection_color"
         ;;
     wayland)
-        selection_color="$COLOR$(echo "scale=0;obase=16; (255 * $ALPHA)/1" | bc)"
-        set -- slurp -f "%x %y %w %h
-" -b "#00000000" \
-            -B "#00000000" \
-            -c "${COLOR}ff" \
-            -s "$selection_color" \
-            -w 1 \
-            -o
-
         case "$XDG_CURRENT_DESKTOP" in
-            Hyprland)
-                workspaces="$(hyprctl monitors -j | jq -r 'map(.activeWorkspace.id)')"
-                regions="$(
-                    hyprctl clients -j |
-                        jq -r --argjson workspaces "$workspaces" 'map(select([.workspace.id] | inside($workspaces)))' |
-                        jq -r '.[] | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
-                )"
+            mango)
+                monitor=$(mmsg get cursorpos | jq -r '.monitor // empty') || exit 1
+                [ -n "$monitor" ] || {
+                    echo "error: pointer is not over a monitor" >&2
+                    exit 1
+                }
+
+                active_tags=$(
+                    mmsg get monitor "$monitor" |
+                        jq -c '.active_tags // []'
+                ) || exit 1
+
+                regions=$(
+                    mmsg get all-clients |
+                        jq -r --arg monitor "$monitor" --argjson active_tags "$active_tags" '
+                            [
+                                .clients[]
+                                | select(.monitor == $monitor)
+                                | select(any(.tags[]?; . as $tag | $active_tags | index($tag)))
+                            ] as $visible
+                            | ($visible | any(.[]; .is_fullscreen == true)) as $fullscreen
+                            | $visible[]
+                            | select(
+                                ($fullscreen | not)
+                                or .is_fullscreen == true
+                                or .is_overlay == true
+                            )
+                            | "\(.x),\(.y) \(.width)x\(.height)"
+                        '
+                ) || exit 1
+
+                selection_color="$COLOR$(echo "scale=0;obase=16;(255 * $ALPHA)/1" | bc)"
+                set -- slurp -f "%x %y %w %h
+" \
+                    -b "#00000000" \
+                    -B "#00000000" \
+                    -c "${COLOR}ff" \
+                    -s "$selection_color" \
+                    -w 1 \
+                    -o
                 ;;
-            *) regions="" ;;
+            *)
+                echo "error: unsupported Wayland compositor: $XDG_CURRENT_DESKTOP" >&2
+                exit 1
+                ;;
         esac
         ;;
     *)
-        echo "error: unsupported session type"
+        echo "error: unsupported session type: $XDG_SESSION_TYPE" >&2
         exit 1
         ;;
 esac
 
-echo "$regions" | exec "$@"
+printf '%s\n' "$regions" | exec "$@"
