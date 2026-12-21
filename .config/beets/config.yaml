@@ -19,7 +19,7 @@ plugins:
 
   # Autotaggers.
   - chroma
-  - musicbrainz
+  - mbpseudo
   - fromfilename
 
 directory: ~/music
@@ -30,7 +30,6 @@ embedart:
 
 convert:
   auto: true  # Automatically transcode non-MP3 files.
-  quiet: true  # It is too noisy by default.
   never_convert_lossy_files: true
   delete_originals: true
   format: opus
