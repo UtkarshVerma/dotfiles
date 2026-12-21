@@ -1,0 +1,22 @@
+#!/bin/sh
+# Force Electron/Chromium apps to use KWallet 6 under Mango.
+
+app=${0##*/}
+self=$(readlink -f -- "$0") || exit 1
+
+# Split PATH on colons without expanding wildcard characters.
+set -f
+IFS=:
+for dir in $PATH; do
+    [ -n "$dir" ] || dir=.
+    candidate="$dir/$app"
+
+    [ -x "$candidate" ] || continue
+    resolved=$(readlink -f -- "$candidate") || continue
+    [ "$resolved" = "$self" ] && continue
+
+    exec "$candidate" --password-store=kwallet6 "$@"
+done
+
+echo "Could not find the system '$app' in PATH" >&2
+exit 127
