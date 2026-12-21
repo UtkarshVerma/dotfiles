@@ -16,9 +16,14 @@ case "$XDG_SESSION_TYPE" in
         export STATUSBAR=dwmblocks
         ;;
     wayland)
-        export TERMINAL=ghostty
-        export STATUSBAR=mangobar
+        # Just stick with st. Ghostty consumes more RAM, has no added benefits,
+        # and has abysmal startup time. To fix the startup, they recommend a
+        # background service, but then it also doesn't inherit all the
+        # environment variables from the new session, so it's too much hassle
+        # without any gain.
+        export TERMINAL=st
 
+        export STATUSBAR=mangobar
         export ELECTRON_OZONE_PLATFORM_HINT=wayland
         ;;
 esac
@@ -138,7 +143,7 @@ export XCURSOR_SIZE=24
 export QT_QPA_PLATFORM='wayland;xcb'
 case "$XDG_CURRENT_DESKTOP" in
     *KDE*|*GNOME*) ;;
-    *) export QT_QPA_PLATFORMTHEME=qt5ct:qt6ct ;;
+    *) export QT_QPA_PLATFORMTHEME=qt6ct ;;
 esac
 
 # Colorize `less`

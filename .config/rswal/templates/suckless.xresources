@@ -1,5 +1,5 @@
 !! dmenu
-dmenu.font: monospace:size=13
+dmenu.font: monospace:size=16
 dmenu.background: {{{colors.special.background}}}{{hex (int (mul variables.alpha 255))}}
 dmenu.foreground: {{colors.special.foreground}}
 dmenu.selbackground: {{colors.bright.magenta}}{{hex (int (mul variables.alpha 255))}}
@@ -15,7 +15,7 @@ window.foreground: {{colors.special.foreground}}
 !! st
 *.alpha: {{variables.alpha}}
 *.cursorColor: {{colors.special.cursor}}
-*.font: monospace:pixelsize=17
+*.font: monospace:pixelsize=20
 
 *.foreground: {{colors.special.foreground}}
 *.background: {{colors.special.background}}

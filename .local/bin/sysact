@@ -15,7 +15,7 @@ case "$XDG_CURRENT_DESKTOP" in
         display_off_cmd="sleep 0.2 && hyprctl dispatch dpms off"
         ;;
     mango)
-        logout_cmd="mmsg -q"
+        logout_cmd="mmsg dispatch quit"
         lock_cmd=hyprlock
         display_off_cmd="sleep 0.2 && hyprctl dispatch dpms off"
         ;;
@@ -29,7 +29,7 @@ choices="\
 🔃 Reboot:systemctl reboot
 🔌 Shutdown:systemctl poweroff
 💻 Display off:$display_off_cmd
-🔃 Reboot (Windows):sudo -A reboot-windows"
+🔃 Reboot (Mac):sudo -A asahi-bless --next --set-boot-macos --yes && reboot"
 
 choice="$(echo "$choices" | cut -d':' -f1 | menu -i -p "Action:")"
-sh -c "$(echo "$choices" | grep "^$choice:" | cut -d':' -f2)"
+exec sh -c "$(echo "$choices" | grep "^$choice:" | cut -d':' -f2)"

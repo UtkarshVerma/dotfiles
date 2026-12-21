@@ -1,8 +1,0 @@
-#!/bin/sh
-# Script to modify the BootNext EFI variable to boot to Windows after reboot.
-# Requires root permissions.
-
-set -e
-
-asahi-bless --next --set-boot-macos
-reboot
