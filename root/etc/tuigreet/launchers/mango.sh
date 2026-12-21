@@ -1,6 +1,6 @@
 #!/bin/sh
 
 export XDG_SESSION_TYPE=wayland
-export XDG_CURRENT_DESKTOP=mango
+# Mango sets XDG_CURRENT_DESKTOP itself.
 
-exec zsh --login -c mango
+exec zsh --login -c 'uwsm start mango'

@@ -1,3 +1,3 @@
 [Desktop Entry]
-Name=Mango (Wayland)
+Name=Mango
 Exec=/etc/tuigreet/launchers/mango.sh
