@@ -29,10 +29,10 @@ separator_style = { fg = "gray" }
 
 
 [help]
-footer = { fg = "reset", bg = "reset", reversed = true }
+chord = { fg = "reset", bg = "reset", reversed = true }
 
 [icon]
-dirs = [
+prepend_dirs = [
     { name = "desktop", text = "" },
     { name = "development", text = "" },
     { name = "documents", text = "" },

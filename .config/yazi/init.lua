@@ -22,7 +22,7 @@ Status:children_add(function()
 end, 500, Status.RIGHT)
 
 require("full-border"):setup({
-	type = ui.Border.PLAIN,
+	set = "plain",
 })
 
 require("bookmarks"):setup({

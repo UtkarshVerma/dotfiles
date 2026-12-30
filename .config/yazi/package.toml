@@ -1,22 +1,12 @@
 [[plugin.deps]]
-use = "yazi-rs/plugins:hide-preview"
-rev = "be524fb"
-hash = "53f826884e2c7e521cecc492a7f31d7e"
-
-[[plugin.deps]]
-use = "yazi-rs/plugins:max-preview"
-rev = "be524fb"
-hash = "a8025f2bb311e869069364fba01abffc"
-
-[[plugin.deps]]
 use = "yazi-rs/plugins:full-border"
-rev = "be524fb"
-hash = "7b625412411be411153886894d9acaf"
+rev = "67cefda"
+hash = "17ebde15c4349f90aedbc45984b98db2"
 
 [[plugin.deps]]
 use = "yazi-rs/plugins:chmod"
-rev = "be524fb"
-hash = "f0c8c378184d5f8abd1b095a443d336d"
+rev = "67cefda"
+hash = "87472b05a8c420100f6a2b9cde1e7746"
 
 [[plugin.deps]]
 use = "dedukun/bookmarks"
@@ -25,8 +15,13 @@ hash = "92fbb5483657fa7976cdf4e0104e18e0"
 
 [[plugin.deps]]
 use = "ndtoan96/ouch"
-rev = "406ce6c"
-hash = "f5afc904d5106ee368c8aa2ded43bd74"
+rev = "596b666"
+hash = "c2f4f4aca257dcceafa9e3b828dbf1c9"
+
+[[plugin.deps]]
+use = "yazi-rs/plugins:toggle-pane"
+rev = "67cefda"
+hash = "5b2fbef7d1513ce38ff72623a071a5e"
 
 [flavor]
 deps = []

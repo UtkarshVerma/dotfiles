@@ -20,3 +20,6 @@ prepend_previewers = [
     { mime = "application/x-rar", run = "ouch" },
     { mime = "application/x-xz", run = "ouch" },
 ]
+
+[preview]
+image_delay = 0 # st should be fast enough, so don't wait.

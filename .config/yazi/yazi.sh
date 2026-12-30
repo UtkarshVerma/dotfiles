@@ -1,15 +1,16 @@
-# Borrowed from: https://yazi-rs.github.io/docs/quick-start/#shell-wrapper
+# Compatible with the zsh config that sources this file.
+# Based on: https://yazi-rs.github.io/docs/quick-start/#shell-wrapper
 yazi() {
-    cwd_file="$(mktemp -t "yazi-cwd.XXXXXX")"
-    command yazi "$@" --cwd-file="$cwd_file"
+	local tmp cwd
+	tmp="$(mktemp -t "yazi-cwd.XXXXXX")"
+	command yazi "$@" --cwd-file="$tmp"
 
-    if [ -s "$cwd_file" ]; then
-        if cwd="$(command cat -- "$cwd_file")" && [ -n "$cwd" ] && [ "$cwd" != "$PWD" ]; then
-            builtin cd -- "$cwd" || exit
-        fi
+	if [ -s "$tmp" ]; then
+		cwd="$(cat -- "$tmp")"
+		if [ -n "$cwd" ] && [ "$cwd" != "$PWD" ] && [ -d "$cwd" ]; then
+			builtin cd -- "$cwd" || return
+		fi
+	fi
 
-        rm -f -- "$cwd_file"
-    fi
-
-    unset cwd_file cwd
+	command rm -f -- "$tmp"
 }
